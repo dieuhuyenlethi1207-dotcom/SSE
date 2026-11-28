@@ -1,0 +1,678 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wordwise English</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;800&display=swap">
+<style>
+/* Layout: one calm column. Header (brand + grade picker), a pill nav for the four skills,
+   then either a skill dashboard or a single activity. Each skill owns one colour. */
+:root {
+  --bg: #F2F5F7;
+  --surface: #FFFFFF;
+  --surface2: #E7EDF1;
+  --fg: #13222C;
+  --muted: #4F606C;
+  --line: #CFD9E0;
+  --accent: #0E6F7E;
+  --accent-ink: #FFFFFF;
+  --listen: #0E7C86;
+  --speak: #C2415A;
+  --read: #4F46B8;
+  --write: #B45F06;
+  --ok: #1B7F4B;
+  --okbg: #DDF3E6;
+  --bad: #B42318;
+  --badbg: #FBE4E1;
+  --focus: #1D4ED8;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E161C; --surface: #16222B; --surface2: #1E2E39; --fg: #E7EEF3; --muted: #9FB2BF; --line: #2D404D;
+    --accent: #4CC3D1; --accent-ink: #07242A; --listen: #4CC3CD; --speak: #F07A92; --read: #A39FF5; --write: #F0A24B;
+    --ok: #5FD594; --okbg: #12362A; --bad: #FF8A7E; --badbg: #3B1A18; --focus: #8AB4FF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E161C; --surface: #16222B; --surface2: #1E2E39; --fg: #E7EEF3; --muted: #9FB2BF; --line: #2D404D;
+  --accent: #4CC3D1; --accent-ink: #07242A; --listen: #4CC3CD; --speak: #F07A92; --read: #A39FF5; --write: #F0A24B;
+  --ok: #5FD594; --okbg: #12362A; --bad: #FF8A7E; --badbg: #3B1A18; --focus: #8AB4FF;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h2 { font-size: 1.6rem; font-weight: 800; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; letter-spacing: -.02em; text-decoration: none; color: var(--fg); }
+.brand span { color: var(--accent); }
+.grades { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grades .lbl { font-weight: 700; margin-right: 2px; }
+.gbtn { min-width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-weight: 700; font-size: 1.05rem; }
+.gbtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.nav a { flex: 0 0 auto; text-decoration: none; color: var(--fg); padding: 10px 16px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); font-weight: 700; display: inline-flex; gap: 8px; align-items: center; }
+.nav a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.nav svg { width: 18px; height: 18px; }
+svg.ic { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+[data-skill="listening"] { --sk: var(--listen); }
+[data-skill="speaking"] { --sk: var(--speak); }
+[data-skill="reading"] { --sk: var(--read); }
+[data-skill="writing"] { --sk: var(--write); }
+main[data-skill] { --accent: var(--sk); }
+
+/* surfaces */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.skill-card { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--fg); min-width: 0; }
+.skill-card:hover { border-color: var(--sk); }
+.skill-card .badge { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--sk) 14%, var(--surface)); color: var(--sk); }
+.skill-card .badge svg { width: 24px; height: 24px; }
+.skill-card strong { font-family: var(--font-display); font-size: 1.25rem; }
+.bar { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--sk, var(--accent)); border-radius: 99px; }
+.next { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; border-left: 6px solid var(--sk); }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.stat b { font-family: var(--font-display); font-size: 1.6rem; display: block; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .85rem; color: var(--muted); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.rec[data-on="true"] { background: var(--bad); border-color: var(--bad); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.back { align-self: flex-start; background: none; border: 0; padding: 6px 0; font-weight: 700; color: var(--muted); }
+.back:hover { color: var(--fg); }
+
+/* activity list */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item { display: flex; gap: 14px; align-items: center; justify-content: space-between; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.item:hover { border-color: var(--sk); }
+.item .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.item .t strong { overflow-wrap: anywhere; }
+.chip { font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--surface2); color: var(--muted); white-space: nowrap; }
+.chip.done { background: var(--okbg); color: var(--ok); }
+.star { color: var(--write); letter-spacing: 2px; font-size: 1.05rem; }
+
+/* quiz */
+.q { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.q legend { font-weight: 700; padding: 0; margin-bottom: 8px; display: flex; gap: 10px; }
+.qn { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: var(--sk); color: var(--accent-ink); display: grid; place-items: center; font-size: .85rem; }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 44px; }
+.opt .ol { flex: 0 0 auto; font-weight: 700; color: var(--muted); }
+.opt.sel { border-color: var(--sk); background: color-mix(in srgb, var(--sk) 10%, var(--surface)); }
+.opt.ok { border-color: var(--ok); background: var(--okbg); }
+.opt.bad { border-color: var(--bad); background: var(--badbg); }
+.opt:disabled { cursor: default; color: inherit; }
+.result { background: var(--surface2); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.result.good { background: var(--okbg); }
+.note { font-size: .92rem; color: var(--muted); }
+.warn { color: var(--bad); font-weight: 700; }
+
+/* reading */
+.passage { font-size: 1.08rem; line-height: 1.75; max-width: 65ch; }
+.gl { font: inherit; background: none; border: 0; border-bottom: 2px dotted var(--sk); color: inherit; padding: 0; cursor: help; }
+.gloss { background: color-mix(in srgb, var(--sk) 10%, var(--surface)); border-radius: 10px; padding: 10px 14px; font-size: .95rem; }
+.script { background: var(--surface2); border-radius: 12px; padding: 14px 16px; max-width: 65ch; line-height: 1.7; }
+
+/* speaking */
+.say { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.35; max-width: 32ch; }
+.live { min-height: 3.2em; background: var(--surface2); border-radius: 12px; padding: 12px 14px; }
+.live .partial { color: var(--muted); }
+.words { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 1.15rem; }
+.words .ok { color: var(--ok); font-weight: 700; }
+.words .miss { color: var(--bad); text-decoration: underline wavy; text-underline-offset: 4px; }
+.phrases { display: flex; flex-wrap: wrap; gap: 8px; }
+.phrases span { padding: 4px 12px; border-radius: 99px; border: 1px dashed var(--sk); font-size: .95rem; }
+.phrases span.used { background: var(--okbg); border: 1px solid var(--ok); color: var(--ok); font-weight: 700; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* writing */
+textarea { width: 100%; min-height: 220px; resize: vertical; font: inherit; line-height: 1.6; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--fg); }
+textarea:focus { border-color: var(--sk); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sk) 30%, transparent); }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; }
+.checks .dot { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: .8rem; font-weight: 700; margin-top: 1px; }
+.checks li.pass .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.checks li.fail .dot { background: var(--badbg); border-color: var(--bad); color: var(--bad); }
+.wc { font-variant-numeric: tabular-nums; font-weight: 700; }
+.model { background: var(--surface2); border-radius: 12px; padding: 14px 16px; max-width: 65ch; white-space: pre-line; line-height: 1.7; }
+label.chk { display: flex; gap: 10px; align-items: center; min-height: 32px; }
+label.chk input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* progress */
+.ptable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ptable th, .ptable td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.ptable th { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.scroll-x { overflow-x: auto; }
+
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .4s ease; } .btn, .opt, .item, .skill-card { transition: border-color .15s, background .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#home">Word<span>wise</span></a>
+    <div class="grades" role="group" aria-label="Choose your grade"><span class="lbl">My grade</span><span id="gbtns" class="row"></span></div>
+  </header>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  var mem = {};
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] == null ? null : mem[k]; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function today() { return new Date().toLocaleDateString("en-CA"); }
+  function words(s) { return (s.toLowerCase().replace(/[^a-z0-9'\s]/g, " ").match(/[a-z0-9']+/g)) || []; }
+  function starsFor(p) { return p >= 90 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0; }
+  function starText(n) { return "★".repeat(n) + "☆".repeat(3 - n); }
+
+  var ICON = {
+    listening: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v5H5a1 1 0 01-1-1v-4zM20 14h-3v5h2a1 1 0 001-1v-4z"/></svg>',
+    speaking: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+    reading: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 19a2 2 0 012-2h13"/></svg>',
+    writing: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5a2 2 0 013 3L8 19l-4 1z"/></svg>',
+    home: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+    progress: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+  };
+  var SK = {
+    listening: { name: "Listening", blurb: "Listen to a short clip, then answer questions.", pass: 60 },
+    speaking: { name: "Speaking", blurb: "Read aloud and talk, with instant word feedback.", pass: 60 },
+    reading: { name: "Reading", blurb: "Read a text, tap tricky words, check your understanding.", pass: 60 },
+    writing: { name: "Writing", blurb: "Write to a prompt and check it against a goal list.", pass: 60 }
+  };
+  var ORDER = ["listening", "speaking", "reading", "writing"];
+
+  /* ---------- content ---------- */
+  var DATA = {
+    listening: {
+      6: [
+        { title: "A new classmate", script: `Hi everyone, my name is Lena. I'm eleven years old and I come from Canada. I live with my mum, my dad and my little brother, Sam. In my free time I like swimming and drawing. On Saturdays I go to the pool with my dad. My favourite subject is art, but I'm not good at maths. I want to make new friends at this school.`,
+          qs: [{ q: "Where is Lena from?", o: ["Canada", "Australia", "England"], a: 0 }, { q: "Who goes swimming with Lena on Saturdays?", o: ["Her mum", "Her dad", "Her brother"], a: 1 }, { q: "Which subject does Lena like best?", o: ["Maths", "Art", "Science"], a: 1 }] },
+        { title: "School trip announcement", script: `Good morning, class. Our school trip to the science museum is on Thursday, not Friday. The bus leaves at eight thirty from the main gate. Please bring a packed lunch and a bottle of water. You do not need money, because the tickets are free. Wear comfortable shoes, because we will walk a lot.`,
+          qs: [{ q: "Which day is the trip?", o: ["Tuesday", "Thursday", "Friday"], a: 1 }, { q: "What time does the bus leave?", o: ["8:00", "8:30", "9:30"], a: 1 }, { q: "What should students bring?", o: ["Money and a camera", "A packed lunch and water", "A science book"], a: 1 }] }
+      ],
+      7: [
+        { title: "Last weekend", script: `Last weekend was great. On Saturday morning I helped my grandmother in her garden. We planted tomatoes and carrots. In the afternoon, my cousins came over and we played football in the park until it started to rain. Then we went home and watched a film. On Sunday I was tired, so I stayed in bed until ten o'clock and read a book about dolphins.`,
+          qs: [{ q: "What did the speaker do on Saturday morning?", o: ["Played football", "Helped in the garden", "Watched a film"], a: 1 }, { q: "Why did they stop playing football?", o: ["It started to rain", "They were tired", "The park closed"], a: 0 }, { q: "What did the speaker do on Sunday morning?", o: ["Visited cousins", "Went swimming", "Stayed in bed and read"], a: 2 }] },
+        { title: "At Blue Bay Cafe", script: `Welcome to Blue Bay Cafe. Today's special is chicken soup with bread, and it costs four dollars fifty. A glass of orange juice is two dollars. If you want dessert, we have apple pie or ice cream, but the ice cream is finished today. Our cafe closes at six o'clock.`,
+          qs: [{ q: "How much is the special?", o: ["$2.00", "$4.50", "$5.40"], a: 1 }, { q: "Which dessert is NOT available today?", o: ["Apple pie", "Ice cream", "Chocolate cake"], a: 1 }, { q: "When does the cafe close?", o: ["Five o'clock", "Six o'clock", "Seven o'clock"], a: 1 }] }
+      ],
+      8: [
+        { title: "The recycling club", script: `Our school recycling club started last September with only six members. Now we have forty. Every Friday we collect plastic bottles and paper from each classroom. Last term we recycled more than three hundred kilograms of waste, which is twice as much as the term before. Next month we are going to visit a recycling plant to see what happens to the rubbish. If you would like to join, speak to Mr Chen in room twelve.`,
+          qs: [{ q: "How many members does the club have now?", o: ["Six", "Twelve", "Forty"], a: 2 }, { q: "How does last term compare with the term before?", o: ["Twice as much waste was recycled", "The same amount was recycled", "Half as much was recycled"], a: 0 }, { q: "How can students join?", o: ["Email the school", "Speak to Mr Chen", "Come on Friday"], a: 1 }] },
+        { title: "Teenagers and sleep", script: `Many teenagers do not get enough sleep. Experts say that people your age need between eight and ten hours every night. However, one study found that most students sleep only six or seven hours on school days. Using phones late at night is one of the main reasons, because the bright screen tells your brain it is still daytime. A simple tip is to switch off all screens one hour before bed.`,
+          qs: [{ q: "How much sleep do teenagers need?", o: ["Six to seven hours", "Eight to ten hours", "Ten to twelve hours"], a: 1 }, { q: "What is one main reason students sleep too little?", o: ["Too much homework", "Noisy bedrooms", "Phone use late at night"], a: 2 }, { q: "What tip does the speaker give?", o: ["Switch off screens an hour before bed", "Sleep during the day", "Drink warm milk"], a: 0 }] }
+      ],
+      9: [
+        { title: "Why bees matter", script: `Honeybees are essential to farming, yet their numbers have been falling for more than a decade. Scientists believe several factors are responsible, including pesticides, loss of wild flowers and a tiny parasite called the varroa mite. Although it might seem like a small problem, roughly one third of the food we eat depends on pollination. Some cities have responded by planting rooftop gardens, while farmers are being encouraged to leave strips of wild flowers beside their fields.`,
+          qs: [{ q: "What depends on pollination, according to the speaker?", o: ["Most of the world's water", "About a third of our food", "All city gardens"], a: 1 }, { q: "Which is NOT mentioned as a cause of the decline?", o: ["Pesticides", "A parasite", "Air travel"], a: 2 }, { q: "How have some cities responded?", o: ["Banning farms", "Planting rooftop gardens", "Importing bees"], a: 1 }] },
+        { title: "A young inventor", script: `I started building robots when I was twelve, mostly from spare parts in my uncle's workshop. My first few attempts were complete failures. One even caught fire! But I learned that every mistake teaches you something. Now I'm sixteen and I run a club that teaches younger children to code. People often assume you need expensive equipment to invent something, but that isn't true. What you really need is curiosity and patience.`,
+          qs: [{ q: "What happened to the speaker's first robots?", o: ["They won a prize", "They failed, and one caught fire", "They were sold"], a: 1 }, { q: "What does the speaker do now?", o: ["Runs a coding club for younger children", "Works in a workshop", "Studies at university"], a: 0 }, { q: "What does the speaker say you really need to invent something?", o: ["Expensive equipment", "A big workshop", "Curiosity and patience"], a: 2 }] }
+      ]
+    },
+    reading: {
+      6: [
+        { title: "My pet rabbit", text: `I have a pet rabbit called Cloud. She is small and white, with long ears and a pink nose. Every morning I give her fresh carrots and clean water. After school, I let her run around the garden for an hour. Cloud is very {shy|nervous with new people}, so she hides under the bench when visitors come. At night she sleeps in a warm wooden house. I love her because she is soft and {gentle|calm and kind}.`,
+          qs: [{ q: "What colour is Cloud?", o: ["White", "Brown", "Grey"], a: 0 }, { q: "When does she get fresh carrots?", o: ["Every morning", "After school", "At night"], a: 0 }, { q: "Why does Cloud hide when visitors come?", o: ["She is hungry", "She is shy", "She is tired"], a: 1 }, { q: "Where does Cloud sleep?", o: ["Under the bench", "In the house", "In a wooden house"], a: 2 }] },
+        { title: "The school canteen", text: `Our school {canteen|a place in school where you buy food} opens at twelve o'clock. Students can choose between a hot meal and a sandwich. The hot meal changes every day. On Mondays it is pasta, and on Fridays it is fish and chips. Fruit is free, but drinks cost one dollar. The canteen is always busy, so it is a good idea to arrive early. Students must clean their table before they leave.`,
+          qs: [{ q: "When does the canteen open?", o: ["At eleven", "At twelve", "At one"], a: 1 }, { q: "What is the hot meal on Mondays?", o: ["Pasta", "Fish and chips", "A sandwich"], a: 0 }, { q: "What is free?", o: ["Drinks", "Fish and chips", "Fruit"], a: 2 }, { q: "What must students do before they leave?", o: ["Pay one dollar", "Clean their table", "Arrive early"], a: 1 }] }
+      ],
+      7: [
+        { title: "The lost phone", text: `On Tuesday afternoon, Minh {realised|understood suddenly} that his phone was missing. He searched his bag twice, then checked the classroom and the library. Nothing. He felt worried because all his photos were on it. Just as he was about to give up, a girl from the next class ran up to him. "Is this yours?" she asked, holding out a black phone. "I found it under the bench near the gym." Minh smiled with {relief|the happy feeling when a worry ends} and thanked her. Next time, he decided, he would keep his phone in a zipped pocket.`,
+          qs: [{ q: "When did Minh notice his phone was missing?", o: ["Tuesday afternoon", "Monday morning", "Friday evening"], a: 0 }, { q: "Where did the girl find the phone?", o: ["In the library", "Under a bench near the gym", "In his bag"], a: 1 }, { q: "How did Minh feel at the end?", o: ["Angry", "Bored", "Relieved"], a: 2 }, { q: "What did Minh decide to do next time?", o: ["Leave his phone at home", "Keep it in a zipped pocket", "Buy a new phone"], a: 1 }] },
+        { title: "Festivals around the world", text: `Every country has special festivals. In Japan, people celebrate Tanabata in July by writing wishes on colourful paper and hanging them on bamboo. In Brazil, thousands of dancers fill the streets during Carnival, wearing bright {costumes|special clothes for a performance}. In India, families light small lamps during Diwali to welcome good luck. Although the festivals are very different, they all bring families and neighbours together.`,
+          qs: [{ q: "What do people do at Tanabata?", o: ["Light lamps", "Write wishes and hang them on bamboo", "Dance in the streets"], a: 1 }, { q: "Which festival is famous for dancers in bright costumes?", o: ["Diwali", "Tanabata", "Carnival"], a: 2 }, { q: "What do the festivals have in common?", o: ["They happen in July", "They bring people together", "They use lamps"], a: 1 }, { q: "Why do families in India light lamps?", o: ["To welcome good luck", "To keep warm", "To cook dinner"], a: 0 }] }
+      ],
+      8: [
+        { title: "Why we need wetlands", text: `Wetlands are areas of land that are covered with water for part of the year. They may look muddy and unimportant, but they are among the most valuable {habitats|natural homes for plants and animals} on Earth. They act like giant sponges, soaking up heavy rain and reducing the risk of floods. They also clean water by trapping dirt and harmful chemicals before it reaches rivers. Unfortunately, more than a third of the world's wetlands have disappeared since 1970, mainly because they have been {drained|had the water removed} for farming and building. {Conservationists|people who work to protect nature} argue that protecting those that remain is far cheaper than repairing the damage later.`,
+          qs: [{ q: "How do wetlands help with floods?", o: ["They store heavy rain like sponges", "They block rivers", "They stop the rain"], a: 0 }, { q: "How do wetlands clean water?", o: ["They add chemicals", "They trap dirt and harmful chemicals", "They heat it"], a: 1 }, { q: "Why have so many wetlands disappeared?", o: ["Because of drought", "Because they were drained for farming and building", "Because of tourism"], a: 1 }, { q: "What do conservationists say?", o: ["Repairing damage is cheaper than protecting", "Protecting wetlands costs more", "Protecting what remains is cheaper than repairing later"], a: 2 }] },
+        { title: "A day without screens", text: `When Hana's school announced a "screen-free Friday", most students {groaned|made a sound of annoyance}. Hana was no {exception|someone who is different from the rule}. She usually spent her breaks scrolling through videos. But without her phone, she noticed things she normally missed: the birds outside the window, the jokes her friends told, even the smell of the canteen. By lunchtime she was laughing more than she had in weeks. By the end of the day, she admitted that she had enjoyed it. "I'm not giving up my phone," she said, "but I might use it less."`,
+          qs: [{ q: "How did most students react to the announcement?", o: ["They cheered", "They groaned", "They ignored it"], a: 1 }, { q: "Which of these did Hana notice?", o: ["The birds outside", "A new teacher", "A broken window"], a: 0 }, { q: "How did Hana feel by lunchtime?", o: ["Lonely", "Cheerful, laughing more", "Anxious"], a: 1 }, { q: "What is Hana's conclusion?", o: ["She will stop using her phone", "She will use her phone less", "She will not change at all"], a: 1 }] }
+      ],
+      9: [
+        { title: "Is homework helpful?", text: `Few topics divide students and teachers as sharply as homework. Supporters claim that it {reinforces|makes stronger} what is learned in class and teaches responsibility. Critics, however, point to research suggesting that, beyond a certain point, extra homework brings little improvement, especially for younger students, while causing stress and reducing time for sleep, exercise and family. Some schools have therefore adopted a {compromise|an agreement where each side gives something up}: shorter tasks that focus on quality rather than quantity. Whether this approach succeeds will depend on how {consistently|in the same way every time} teachers apply it.`,
+          qs: [{ q: "What is the main purpose of the text?", o: ["To ban homework", "To present both sides of a debate", "To advertise a school"], a: 1 }, { q: "What do supporters of homework claim?", o: ["It reduces stress", "It strengthens learning and teaches responsibility", "It replaces lessons"], a: 1 }, { q: "What compromise have some schools adopted?", o: ["No homework at all", "Longer tasks at weekends", "Shorter tasks that focus on quality"], a: 2 }, { q: "Which word is closest in meaning to 'reinforces'?", o: ["Weakens", "Strengthens", "Repeats"], a: 1 }] },
+        { title: "The rise of vertical farming", text: `In crowded cities, space for farmland is scarce. Vertical farming offers an alternative: crops are grown in stacked layers inside buildings, under LED lights, with water that is recycled. Because the environment is controlled, plants can grow all year round without pesticides, and the farms use far less water than traditional fields. The main {drawback|disadvantage} is electricity. Lighting and climate control consume large amounts of energy, which makes the produce more expensive. Until this problem is solved, vertical farms are likely to supply mainly leafy greens and herbs rather than {staple|basic and eaten very often} crops such as rice or wheat.`,
+          qs: [{ q: "Why is vertical farming attractive in cities?", o: ["Farmland is scarce", "Electricity is cheap", "Water is unlimited"], a: 0 }, { q: "Which is an advantage of vertical farms?", o: ["They need little energy", "They use far less water", "They grow rice cheaply"], a: 1 }, { q: "What is the main drawback?", o: ["High energy use makes produce expensive", "Pesticides are required", "Crops grow too slowly"], a: 0 }, { q: "What can we infer about vertical farms in the near future?", o: ["They will replace all farms", "They will mostly grow leafy greens and herbs", "They will close down"], a: 1 }] }
+      ]
+    },
+    speaking: {
+      6: [
+        { type: "read", text: "My name is Lena and I like swimming." },
+        { type: "read", text: "I usually get up at six thirty and have breakfast with my family." },
+        { type: "read", text: "Can you tell me where the library is, please?" },
+        { type: "talk", title: "Introduce yourself", task: "Tell us your name, your age, where you live and one thing you like doing.", phrases: ["My name is", "I am", "I live in", "In my free time I", "I like"], min: 25 },
+        { type: "talk", title: "Your favourite food", task: "Describe your favourite food. What is it? When do you eat it? Why do you like it?", phrases: ["My favourite food is", "I eat it", "because", "It tastes"], min: 25 }
+      ],
+      7: [
+        { type: "read", text: "Yesterday I visited my grandmother and we cooked dinner together." },
+        { type: "read", text: "Would you like to come to the cinema with me on Saturday?" },
+        { type: "read", text: "The weather was terrible, so we stayed at home and played board games." },
+        { type: "talk", title: "Last weekend", task: "Talk about what you did last weekend. Use the past tense.", phrases: ["Last weekend", "First", "Then", "After that", "It was"], min: 40 },
+        { type: "talk", title: "Your best friend", task: "Describe your best friend. What do they look like? What are they like? Why are they special?", phrases: ["My best friend is", "He or she is", "We like to", "because"], min: 40 }
+      ],
+      8: [
+        { type: "read", text: "If I had more free time, I would learn to play the guitar." },
+        { type: "read", text: "Although it was raining, we decided to continue the match." },
+        { type: "read", text: "I think students should have a say in how their school is run." },
+        { type: "talk", title: "A later start?", task: "Should schools start later in the morning? Give your opinion and two reasons.", phrases: ["In my opinion", "I think", "One reason is", "Another reason is", "However"], min: 55 },
+        { type: "talk", title: "A place to visit", task: "Describe a place you would like to visit and explain why.", phrases: ["I would like to visit", "It is famous for", "If I went there", "I would"], min: 55 }
+      ],
+      9: [
+        { type: "read", text: "Despite the challenges, the team managed to finish the project before the deadline." },
+        { type: "read", text: "Social media has changed the way young people communicate, for better and for worse." },
+        { type: "read", text: "In my opinion, learning a second language opens doors that would otherwise remain closed." },
+        { type: "talk", title: "Technology and connection", task: "Is technology making people more connected or more isolated? Argue your view with examples.", phrases: ["In my view", "On the one hand", "On the other hand", "For example", "Overall"], min: 70 },
+        { type: "talk", title: "A person who influenced you", task: "Describe a person who has influenced you and explain how they changed the way you think.", phrases: ["has influenced me", "What I admire is", "As a result", "Looking back"], min: 70 }
+      ]
+    },
+    writing: {
+      6: [
+        { title: "My family", task: "Write about your family. Say who is in it, what they do and one thing you enjoy doing together.", min: 40, links: ["and", "but", "because"], need: 2, starters: ["There are ... people in my family.", "My mum/dad is ...", "We like ... because ..."],
+          model: "There are four people in my family. My dad is a driver and my mum is a nurse. I have a little sister called Mai. She is six and she loves cartoons.\nOn Sundays we cook dinner together. I like it because the food is delicious and we talk a lot. I love my family." },
+        { title: "My perfect weekend", task: "Describe your perfect weekend. Where do you go? Who is with you? What do you do?", min: 50, links: ["and", "but", "because", "then"], need: 2, starters: ["My perfect weekend is ...", "First, I ...", "Then we ...", "I love it because ..."],
+          model: "My perfect weekend is simple. On Saturday I wake up late and have a big breakfast. Then I meet my friends at the park and we play football.\nIn the afternoon we eat ice cream, but we do not stay out late. On Sunday I relax at home and read a book because I like quiet days. That is my perfect weekend." }
+      ],
+      7: [
+        { title: "An email about a trip", task: "Write an email to a friend about a trip you took. Say where you went, what you did and what you thought.", min: 60, links: ["because", "so", "then", "after that", "but"], need: 3, starters: ["Hi ..., I'm writing to tell you about ...", "First we ...", "After that ...", "It was ... because ..."],
+          model: "Hi Tom,\nI'm writing to tell you about my trip to Da Nang. We went by train and it took five hours, but I did not mind because I was listening to music.\nFirst we went to the beach and swam. Then we ate seafood at a small restaurant. After that we walked along the river at night. It was wonderful, so I want to go again next summer.\nWrite soon!\nAn" },
+        { title: "My school day", task: "Describe a normal school day from morning to evening. Use time words and say how you feel about each part.", min: 70, links: ["first", "then", "after that", "because", "but", "finally"], need: 3, starters: ["My school day starts at ...", "After lunch we ...", "Finally, I ..."],
+          model: "My school day starts at six thirty. First I have breakfast, then I cycle to school. Lessons begin at seven fifteen. I like English because the teacher is funny, but I find maths difficult.\nAt noon we have lunch in the canteen. After that we have two more lessons and a club. Finally, I go home at four o'clock. In the evening I do my homework and help with dinner. I am usually tired, but I enjoy my days." }
+      ],
+      8: [
+        { title: "Opinion: school uniforms", task: "Should students wear school uniforms? Write an opinion paragraph with a clear opinion and at least two reasons.", min: 90, links: ["firstly", "secondly", "in my opinion", "however", "for example", "because", "in conclusion"], need: 4, starters: ["In my opinion, school uniforms ...", "Firstly, ...", "However, some people say ...", "In conclusion, ..."],
+          model: "In my opinion, school uniforms are a good idea. Firstly, they make everyone equal. For example, nobody feels embarrassed because they cannot afford fashionable clothes. Secondly, uniforms save time in the morning, because students do not have to decide what to wear. They also create a feeling of belonging, which helps new students make friends quickly.\nHowever, some people say that uniforms stop students from expressing themselves. I understand this point, but students can still show their personality through hobbies, hairstyles and the way they speak. In conclusion, I believe the advantages are greater than the disadvantages." },
+        { title: "A story: the day everything went wrong", task: "Write a short story that begins: 'I knew it was going to be a bad day when ...'. Use the past simple and past continuous.", min: 100, links: ["when", "while", "suddenly", "then", "finally", "although", "because"], need: 4, starters: ["I knew it was going to be a bad day when ...", "While I was ..., suddenly ...", "Although ..., I ..."],
+          model: "I knew it was going to be a bad day when my alarm did not ring. I woke up an hour late, and while I was running to the bus stop, I stepped in a puddle. Suddenly my shoes were completely wet.\nWhen I finally arrived at school, I realised that I had left my homework at home. Then it started to rain, and my umbrella broke. Although I felt miserable, my best friend made me laugh by wearing a plastic bag as a hat. I laughed so hard that my stomach hurt. In the end, it was a bad day that I remember with a smile." }
+      ],
+      9: [
+        { title: "Essay: online learning", task: "Write an essay on the advantages and disadvantages of online learning. Include an introduction, two paragraphs of ideas and a conclusion.", min: 130, links: ["furthermore", "however", "on the other hand", "in addition", "nevertheless", "therefore", "in conclusion", "for instance"], need: 4, starters: ["Online learning has become ...", "One major advantage is ...", "On the other hand, ...", "In conclusion, ..."],
+          model: "Online learning has become part of everyday education, but is it better than traditional lessons?\nOne major advantage is flexibility. Students can learn at their own pace and review difficult topics as many times as they need. Furthermore, it gives access to excellent teachers, wherever they live. For instance, a student in a small village can follow the same course as one in a capital city.\nOn the other hand, online learning has real drawbacks. Many students find it hard to stay motivated without a teacher in the room. In addition, they miss the social side of school, which is important for confidence and teamwork. Nevertheless, these problems are not impossible to solve.\nIn conclusion, online learning works best as a supplement rather than a replacement. A balanced mixture is therefore the most sensible solution." },
+        { title: "Formal letter: a school garden", task: "Write a formal letter to your principal asking for permission to start a school garden. Explain the benefits and offer to organise it.", min: 120, links: ["therefore", "furthermore", "in addition", "as a result", "however", "I would be grateful"], need: 3, starters: ["Dear Principal,", "I am writing to request ...", "I would be grateful if ...", "Yours sincerely,"],
+          model: "Dear Principal,\nI am writing to request permission to start a vegetable garden in the unused area behind the sports hall.\nA garden would offer several benefits. Firstly, it would teach students where food comes from. Furthermore, it would give us a calm place to relax during breaks. In addition, the vegetables could be used in the canteen, and as a result the school would save money. Finally, it would help us care for the environment and be more active outdoors.\nI would organise a group of volunteers and the science teacher has already offered to help. We would only need a few tools and some soil. I would be grateful if you could consider this proposal.\nYours sincerely,\nLinh, Grade 9" }
+      ]
+    }
+  };
+
+  /* ---------- state & progress ---------- */
+  var prog = { items: {}, days: {} };
+  try { var raw = lsGet("wordwise.v1"); if (raw) prog = JSON.parse(raw); if (!prog.items) prog.items = {}; if (!prog.days) prog.days = {}; } catch (e) { prog = { items: {}, days: {} }; }
+  function saveProg() { lsSet("wordwise.v1", JSON.stringify(prog)); }
+  function key(skill, g, i) { return skill + ":" + g + ":" + i; }
+  function record(skill, i, score, ok) {
+    var k = key(skill, S.grade, i), old = prog.items[k] || { best: 0, ok: false, tries: 0 };
+    prog.items[k] = { best: Math.max(old.best, score), ok: old.ok || ok, tries: old.tries + 1 };
+    prog.days[today()] = 1; saveProg();
+  }
+  function getRec(skill, g, i) { return prog.items[key(skill, g, i)] || null; }
+  function doneCount(skill, g) { var n = 0; DATA[skill][g].forEach(function (_, i) { var r = getRec(skill, g, i); if (r && r.ok) n++; }); return n; }
+  function totalStars() { var n = 0; Object.keys(prog.items).forEach(function (k) { n += starsFor(prog.items[k].best); }); return n; }
+  function streak() {
+    var n = 0, d = new Date();
+    if (!prog.days[d.toLocaleDateString("en-CA")]) d.setDate(d.getDate() - 1);
+    while (prog.days[d.toLocaleDateString("en-CA")]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  var g0 = parseInt(lsGet("wordwise.grade"), 10);
+  var S = { grade: [6, 7, 8, 9].indexOf(g0) >= 0 ? g0 : 6, view: "home", act: null, confirmReset: false };
+  var A = {};
+
+  /* ---------- speech: model voice ---------- */
+  var voice = null, ttsOK = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+  function pickVoice() {
+    if (!ttsOK) return;
+    var vs = speechSynthesis.getVoices();
+    voice = vs.find(function (v) { return /^en[-_](US|GB)/i.test(v.lang) && /natural|google|samantha|daniel|karen|serena/i.test(v.name); }) || vs.find(function (v) { return /^en/i.test(v.lang); }) || null;
+  }
+  if (ttsOK) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {} }
+  function stopTTS() { if (ttsOK) { try { speechSynthesis.cancel(); } catch (e) {} } }
+  function speak(text, slow, done) {
+    if (!ttsOK) return;
+    stopTTS();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; if (voice) u.voice = voice; u.rate = slow ? 0.72 : 0.92;
+    u.onend = u.onerror = function () { if (done) done(); };
+    speechSynthesis.speak(u);
+  }
+
+  /* ---------- speech: student voice (dictation capability) ---------- */
+  var dict = null;
+  function initDictation() {
+    try {
+      if (!window.claude || !window.claude.use) return;
+      Promise.resolve(window.claude.use("dictation")).then(function (d) {
+        if (!d) return;
+        dict = d;
+        d.onPartial(function (e) { if (A.sp) { A.sp.partial = e.text || ""; paintLive(); } });
+        d.onFinal(function (e) { if (A.sp) { A.sp.final += e.text || ""; A.sp.partial = ""; paintLive(); } });
+        d.onState(function (e) {
+          if (!A.sp) return;
+          var was = A.sp.on;
+          A.sp.on = e.state !== "idle";
+          paintMic();
+          if (e.state === "idle" && was) {
+            if (e.reason === "not_granted") A.sp.err = "Microphone access was turned off for this page. Use the self-check buttons instead.";
+            else if (e.reason === "unavailable") A.sp.err = "Speech checking is not available here. Use the self-check buttons instead.";
+            else if (e.reason === "upstream_error" || e.reason === "rate_limited") A.sp.err = "Something went wrong with the microphone. Try again in a moment.";
+            else A.sp.err = "";
+            finishSpeaking();
+          }
+        });
+        if (S.view === "speaking" && S.act != null && !(A.sp && A.sp.on)) render();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---------- views ---------- */
+  var main = $("main");
+  function setNav() {
+    var items = [["home", "Home", ICON.home]].concat(ORDER.map(function (s) { return [s, SK[s].name, ICON[s]]; })).concat([["progress", "My progress", ICON.progress]]);
+    $("nav").innerHTML = items.map(function (it) { return '<a href="#' + it[0] + '"' + (S.view === it[0] ? ' aria-current="page"' : "") + ">" + it[2] + it[1] + "</a>"; }).join("");
+    $("gbtns").innerHTML = [6, 7, 8, 9].map(function (g) { return '<button type="button" class="gbtn" data-act="grade" data-g="' + g + '" aria-pressed="' + (S.grade === g) + '" aria-label="Grade ' + g + '">' + g + "</button>"; }).join("");
+  }
+
+  function render() {
+    stopTTS(); A = A.keep || {};
+    setNav();
+    if (S.view === "home") main.innerHTML = homeHTML();
+    else if (S.view === "progress") main.innerHTML = progressHTML();
+    else if (S.act == null) main.innerHTML = skillListHTML(S.view);
+    else { initActivity(); main.innerHTML = activityHTML(); afterActivity(); }
+    main.removeAttribute("data-skill");
+    if (SK[S.view]) main.setAttribute("data-skill", S.view);
+  }
+
+  function homeHTML() {
+    var g = S.grade, best = null;
+    ORDER.forEach(function (s) { var n = DATA[s][g].length, d = doneCount(s, g); if (d < n && (best == null || d / n < best.r)) best = { s: s, r: d / n }; });
+    var nextCard;
+    if (best) {
+      var idx = DATA[best.s][g].findIndex(function (_, i) { var r = getRec(best.s, g, i); return !(r && r.ok); });
+      nextCard = '<section class="card next" data-skill="' + best.s + '"><div><div class="eyebrow">Next up for Grade ' + g + "</div><h3>" + SK[best.s].name + ": " + esc(actTitle(best.s, idx)) + '</h3></div><button class="btn" style="--accent:var(--sk)" data-act="open" data-skill="' + best.s + '" data-i="' + idx + '">Start</button></section>';
+    } else {
+      nextCard = '<section class="card next" data-skill="reading"><div><div class="eyebrow">Grade ' + g + '</div><h3>You finished every activity. Try another grade or repeat one for more stars.</h3></div></section>';
+    }
+    var cards = ORDER.map(function (s) {
+      var n = DATA[s][g].length, d = doneCount(s, g);
+      return '<a class="skill-card" data-skill="' + s + '" href="#' + s + '"><span class="badge">' + ICON[s] + "</span><strong>" + SK[s].name + '</strong><span class="muted">' + SK[s].blurb + '</span><div class="bar" aria-hidden="true"><i style="width:' + (d / n * 100) + '%"></i></div><span class="note">' + d + " of " + n + " done</span></a>";
+    }).join("");
+    return '<div class="wrap" style="gap:20px"><div><h2>Practise English on your own.</h2><p class="muted" style="margin-top:8px;max-width:60ch">Pick your grade, then work through Listening, Speaking, Reading and Writing. Every activity gives you feedback straight away. Your progress is saved in this browser.</p></div>' + nextCard + '<div class="grid">' + cards + "</div>" + statsHTML() + "</div>";
+  }
+
+  function statsHTML() {
+    var done = 0; ORDER.forEach(function (s) { [6, 7, 8, 9].forEach(function (g) { done += doneCount(s, g); }); });
+    return '<section class="card"><div class="stats"><div class="stat"><b>' + done + '</b><span>activities completed</span></div><div class="stat"><b>' + totalStars() + '</b><span>stars earned</span></div><div class="stat"><b>' + streak() + '</b><span>day streak</span></div></div></section>';
+  }
+
+  function actTitle(skill, i) {
+    var it = DATA[skill][S.grade][i];
+    if (skill === "speaking") return it.type === "read" ? "Read aloud: " + it.text.split(" ").slice(0, 4).join(" ") + "..." : "Talk: " + it.title;
+    return it.title;
+  }
+  function typeChip(skill, i) {
+    if (skill === "speaking") return DATA[skill][S.grade][i].type === "read" ? "Read aloud" : "Speak freely";
+    return { listening: "Clip + 3 questions", reading: "Text + 4 questions", writing: "Writing task" }[skill];
+  }
+
+  function skillListHTML(s) {
+    var g = S.grade, list = DATA[s][g], d = doneCount(s, g);
+    var rows = list.map(function (_, i) {
+      var r = getRec(s, g, i);
+      return '<button type="button" class="item" data-act="open" data-skill="' + s + '" data-i="' + i + '"><span class="t"><strong>' + esc(actTitle(s, i)) + '</strong><span class="note">' + typeChip(s, i) + '</span></span><span class="row">' + (r ? '<span class="star" aria-label="' + starsFor(r.best) + ' of 3 stars">' + starText(starsFor(r.best)) + "</span>" : "") + '<span class="chip' + (r && r.ok ? " done" : "") + '">' + (r && r.ok ? "Done" : r ? "Try again" : "New") + "</span></span></button>";
+    }).join("");
+    return '<div class="wrap" style="gap:16px"><div><div class="eyebrow">Grade ' + g + '</div><h2>' + SK[s].name + '</h2><p class="muted" style="margin-top:6px">' + SK[s].blurb + " " + d + " of " + list.length + " done.</p></div><div class=\"list\">" + rows + "</div></div>";
+  }
+
+  /* ---------- activities ---------- */
+  function initActivity() {
+    var it = DATA[S.view][S.grade][S.act];
+    A = { sel: [], checked: false, plays: 0, playing: false, slow: false, sp: { on: false, partial: "", final: "", err: "", t0: 0, res: null }, shown: false, wr: { checked: false, model: false } };
+    if (it.qs) A.sel = it.qs.map(function () { return -1; });
+  }
+  function activityHTML() {
+    var s = S.view, it = DATA[s][S.grade][S.act];
+    var head = '<button type="button" class="back" data-act="back">&larr; All ' + SK[s].name.toLowerCase() + " activities</button>";
+    var body = "";
+    if (s === "listening") body = listenHTML(it);
+    else if (s === "reading") body = readHTML(it);
+    else if (s === "speaking") body = it.type === "read" ? sayReadHTML(it) : sayTalkHTML(it);
+    else body = writeHTML(it);
+    return '<div class="wrap" style="gap:12px">' + head + '<section class="card" id="act">' + body + "</section></div>";
+  }
+  function afterActivity() { if (S.view === "writing") { updateWrite(); } }
+
+  /* quiz */
+  function quizHTML(qs) {
+    return qs.map(function (q, qi) {
+      return '<fieldset class="q"><legend><span class="qn">' + (qi + 1) + "</span><span>" + esc(q.q) + "</span></legend>" + q.o.map(function (o, oi) {
+        var sel = A.sel[qi] === oi, c = "opt" + (sel ? " sel" : "");
+        if (A.checked) { if (oi === q.a) c += " ok"; else if (sel) c += " bad"; }
+        return '<button type="button" class="' + c + '" data-act="pick" data-q="' + qi + '" data-o="' + oi + '" aria-pressed="' + sel + '"' + (A.checked ? " disabled" : "") + '><span class="ol">' + "ABCD"[oi] + "</span><span>" + esc(o) + "</span></button>";
+      }).join("") + "</fieldset>";
+    }).join("");
+  }
+  function quizFooter(qs) {
+    if (!A.checked) return '<div class="row"><button type="button" class="btn" data-act="check">Check my answers</button><span id="qmsg" class="warn" role="alert"></span></div>';
+    var c = 0; qs.forEach(function (q, i) { if (A.sel[i] === q.a) c++; });
+    var pct = Math.round(c / qs.length * 100), n = starsFor(pct), hasNext = S.act + 1 < DATA[S.view][S.grade].length;
+    return '<div class="result' + (pct >= 60 ? " good" : "") + '" role="status"><strong>You got ' + c + " of " + qs.length + ' correct. <span class="star">' + starText(n) + "</span></strong><span>" + (pct === 100 ? "Perfect. Well done." : pct >= 60 ? "Good work. Check the green answers to learn from any mistakes." : "Not yet. Read or listen again, then try once more.") + '</span><div class="row"><button type="button" class="btn ghost" data-act="retry">Try again</button>' + (hasNext ? '<button type="button" class="btn" data-act="next">Next activity</button>' : '<button type="button" class="btn" data-act="back">Back to the list</button>') + "</div></div>";
+  }
+  function paintQuiz() {
+    var qs = DATA[S.view][S.grade][S.act].qs;
+    $("quiz").innerHTML = quizHTML(qs); $("qfoot").innerHTML = quizFooter(qs);
+  }
+  function checkQuiz() {
+    var it = DATA[S.view][S.grade][S.act];
+    if (A.sel.indexOf(-1) >= 0) { $("qmsg").textContent = "Answer every question first."; return; }
+    var c = 0; it.qs.forEach(function (q, i) { if (A.sel[i] === q.a) c++; });
+    var pct = Math.round(c / it.qs.length * 100);
+    A.checked = true; record(S.view, S.act, pct, pct >= SK[S.view].pass);
+    paintQuiz();
+    if (S.view === "listening") { A.shown = true; var t = $("transcript"); if (t) t.hidden = false; }
+    var r = document.querySelector("#qfoot .result"); if (r) r.scrollIntoView({ block: "nearest" });
+  }
+
+  /* listening */
+  function listenHTML(it) {
+    var noTTS = !ttsOK;
+    return '<div class="eyebrow">Listening</div><h3>' + esc(it.title) + "</h3>" +
+      (noTTS ? '<p class="note">Audio is not available in this browser, so read the text below instead.</p>' : '<div class="row"><button type="button" class="btn" id="play" data-act="play">Play audio</button><label class="chk"><input type="checkbox" id="slow" data-act="slow"> Slow speed</label><span class="note" id="plays">Played 0 times</span></div><p class="note">Listen first. You can play it as many times as you like.</p>') +
+      '<div class="script" id="transcript"' + (noTTS ? "" : " hidden") + "><strong>Transcript</strong><br>" + esc(it.script) + "</div>" +
+      '<div id="quiz" class="list" style="gap:18px">' + quizHTML(it.qs) + '</div><div id="qfoot">' + quizFooter(it.qs) + "</div>";
+  }
+
+  /* reading */
+  function readHTML(it) {
+    var html = esc(it.text).replace(/\{([^|}]+)\|([^}]+)\}/g, function (_, w, m) { return '<button type="button" class="gl" data-act="gloss" data-w="' + w + '" data-m="' + m + '">' + w + "</button>"; });
+    return '<div class="eyebrow">Reading</div><h3>' + esc(it.title) + '</h3><p class="note">Tap the dotted words to see what they mean.</p><p class="passage">' + html + '</p><div class="gloss" id="gloss" hidden></div><div id="quiz" class="list" style="gap:18px">' + quizHTML(it.qs) + '</div><div id="qfoot">' + quizFooter(it.qs) + "</div>";
+  }
+
+  /* speaking */
+  function micBlock(hint) {
+    if (!dict) return '<p class="note">Speech checking needs a Chromium-based browser (Chrome or Edge) and permission to use the microphone. You can still practise: say it aloud, then rate yourself.</p>';
+    return '<div class="row"><button type="button" class="btn rec" id="mic" data-act="mic" data-on="false">Start speaking</button><span class="timer note" id="timer"></span></div><div class="live" id="live" aria-live="polite"><span class="muted">' + hint + '</span></div><p class="warn" id="sperr" role="alert"></p>';
+  }
+  function sayReadHTML(it) {
+    return '<div class="eyebrow">Read aloud</div><p class="say">' + esc(it.text) + '</p>' +
+      (ttsOK ? '<div class="row"><button type="button" class="btn ghost" data-act="model" data-slow="0">Listen to the model</button><button type="button" class="btn ghost" data-act="model" data-slow="1">Listen slowly</button></div>' : "") +
+      micBlock("Press the button, read the sentence, then press stop. Your words will appear here.") +
+      '<div id="sres"></div>' + (dict ? "" : selfHTML());
+  }
+  function sayTalkHTML(it) {
+    return '<div class="eyebrow">Speak freely</div><h3>' + esc(it.title) + "</h3><p>" + esc(it.task) + '</p><div><div class="note" style="margin-bottom:6px">Useful phrases. Try to use two or more.</div><div class="phrases" id="phr">' + it.phrases.map(function (p) { return "<span>" + esc(p) + "</span>"; }).join("") + '</div></div><p class="note">Goal: at least ' + it.min + " words.</p>" +
+      micBlock("Press the button and start talking. Your words will appear here.") + '<div id="sres"></div>' + (dict ? "" : selfHTML());
+  }
+  function selfHTML() { return '<div class="row"><button type="button" class="btn" data-act="self" data-v="1">I said it clearly</button><button type="button" class="btn ghost" data-act="self" data-v="0">I need more practice</button></div>'; }
+
+  function paintLive() {
+    var el = $("live"); if (!el) return;
+    var f = A.sp.final.trim(), p = A.sp.partial;
+    el.innerHTML = (f || p) ? esc(f) + (p ? ' <span class="partial">' + esc(p) + "</span>" : "") : '<span class="muted">Listening...</span>';
+  }
+  var timerId = null;
+  function paintMic() {
+    var b = $("mic"); if (!b) return;
+    b.dataset.on = A.sp.on ? "true" : "false";
+    b.textContent = A.sp.on ? "Stop" : (A.sp.res ? "Try again" : "Start speaking");
+    var e = $("sperr"); if (e) e.textContent = A.sp.err || "";
+    if (A.sp.on && !timerId) { A.sp.t0 = Date.now(); timerId = setInterval(function () { var t = $("timer"); if (!t) { clearInterval(timerId); timerId = null; return; } t.textContent = Math.round((Date.now() - A.sp.t0) / 1000) + " s"; }, 500); }
+    if (!A.sp.on && timerId) { clearInterval(timerId); timerId = null; }
+  }
+  function micToggle() {
+    if (!dict) return;
+    if (A.sp.on) { dict.stop().catch(function () {}); return; }
+    A.sp.final = ""; A.sp.partial = ""; A.sp.err = ""; A.sp.res = null;
+    var r = $("sres"); if (r) r.innerHTML = "";
+    paintLive();
+    dict.start().catch(function (e) {
+      A.sp.on = false; paintMic();
+      var c = e && e.code;
+      A.sp.err = c === "not_granted" ? "Microphone access is off for this page. Allow it in the Permissions menu, or use the self-check buttons." : c === "dismissed" ? "No problem. Press the button again when you are ready." : c === "stopped" ? "" : "The microphone could not start. Try again in a moment.";
+      paintMic();
+    });
+  }
+  function lcs(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d.push(new Array(n + 1).fill(0)); }
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = a[i - 1] === b[j - 1] ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
+    var hit = new Array(m).fill(false); i = m; j = n;
+    while (i > 0 && j > 0) { if (a[i - 1] === b[j - 1]) { hit[i - 1] = true; i--; j--; } else if (d[i - 1][j] >= d[i][j - 1]) i--; else j--; }
+    return hit;
+  }
+  function finishSpeaking() {
+    var it = DATA.speaking[S.grade][S.act], said = A.sp.final.trim(), out = $("sres");
+    if (!out) return;
+    if (!said) { out.innerHTML = '<p class="note">We did not hear any words. Check your microphone and try again.</p>'; paintMic(); return; }
+    var hasNext = S.act + 1 < DATA.speaking[S.grade].length, tail;
+    if (it.type === "read") {
+      var tw = it.text.split(/\s+/), tn = tw.map(function (w) { return words(w).join(""); }), sw = words(said);
+      var hit = lcs(tn, sw), c = hit.filter(Boolean).length, pct = Math.round(c / tn.length * 100);
+      A.sp.res = { pct: pct }; record("speaking", S.act, pct, pct >= 80);
+      out.innerHTML = '<div class="result' + (pct >= 80 ? " good" : "") + '" role="status"><div class="words">' + tw.map(function (w, i) { return '<span class="' + (hit[i] ? "ok" : "miss") + '">' + esc(w) + "</span>"; }).join(" ") + "</div><strong>" + c + " of " + tn.length + " words matched (" + pct + '%). <span class="star">' + starText(starsFor(pct)) + "</span></strong><span>" + (pct >= 80 ? "Clear and accurate." : "Red words were missed or sounded different. Listen to the model, then try again.") + "</span>" + nav(hasNext) + "</div>";
+    } else {
+      var wc = words(said).length, low = said.toLowerCase(), used = it.phrases.filter(function (p) { return low.indexOf(p.toLowerCase()) >= 0; });
+      var score = Math.round(60 * Math.min(1, wc / it.min) + 40 * Math.min(1, used.length / 2));
+      A.sp.res = { pct: score }; record("speaking", S.act, score, score >= 60);
+      var ph = $("phr"); if (ph) ph.innerHTML = it.phrases.map(function (p) { return "<span" + (used.indexOf(p) >= 0 ? ' class="used"' : "") + ">" + esc(p) + "</span>"; }).join("");
+      out.innerHTML = '<div class="result' + (score >= 60 ? " good" : "") + '" role="status"><strong>' + wc + " words, " + used.length + " useful phrase" + (used.length === 1 ? "" : "s") + ' used. <span class="star">' + starText(starsFor(score)) + "</span></strong><span>" + (wc >= it.min ? "You reached the word goal." : "Aim for " + it.min + " words. Add a reason or an example.") + (used.length < 2 ? " Try using more of the phrases above." : "") + "</span>" + nav(hasNext) + "</div>";
+    }
+    paintMic();
+  }
+  function nav(hasNext) { return '<div class="row">' + (hasNext ? '<button type="button" class="btn" data-act="next">Next activity</button>' : '<button type="button" class="btn" data-act="back">Back to the list</button>') + "</div>"; }
+  function selfRate(v) {
+    var hasNext = S.act + 1 < DATA.speaking[S.grade].length;
+    if (v) record("speaking", S.act, 80, true);
+    $("sres").innerHTML = '<div class="result' + (v ? " good" : "") + '" role="status"><strong>' + (v ? "Great. Marked as done (self-checked)." : "Keep practising. Listen again and repeat it three times.") + "</strong>" + nav(hasNext) + "</div>";
+  }
+
+  /* writing */
+  function writeHTML(it) {
+    var draft = lsGet("wordwise.draft." + S.grade + "." + S.act) || "";
+    return '<div class="eyebrow">Writing</div><h3>' + esc(it.title) + "</h3><p>" + esc(it.task) + '</p><div><div class="note" style="margin-bottom:6px">Sentence starters</div><div class="phrases">' + it.starters.map(function (p) { return "<span>" + esc(p) + "</span>"; }).join("") + '</div></div><label for="wr" class="note">Your writing</label><textarea id="wr" spellcheck="true" placeholder="Start writing here...">' + esc(draft) + '</textarea><div class="row"><span class="wc" id="wc">0 words</span><span class="note">Goal: ' + it.min + ' words or more</span></div><div class="row"><button type="button" class="btn" data-act="wcheck">Check my writing</button><button type="button" class="btn ghost" data-act="wmodel">Show a model answer</button></div><div id="wfb"></div><div id="wmodel"></div>';
+  }
+  function sentences(t) { return t.split(/(?<=[.!?])\s+|\n+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function analyse(it, text) {
+    var wc = words(text).length, low = " " + text.toLowerCase().replace(/[^a-z'\s]/g, " ").replace(/\s+/g, " ") + " ";
+    var ss = sentences(text), found = it.links.filter(function (l) { return low.indexOf(" " + l.toLowerCase() + " ") >= 0; });
+    var caps = ss.length > 0 && ss.every(function (x) { return /^[^a-z]*[A-Z0-9"']/.test(x) || !/[a-z]/i.test(x.charAt(0)); });
+    var ends = /[.!?"']\s*$/.test(text.trim());
+    return { wc: wc, found: found, list: [
+      { ok: wc >= it.min, t: "Length: " + wc + " of " + it.min + " words" },
+      { ok: ss.length >= Math.ceil(it.min / 14), t: "Enough sentences: " + ss.length + " (aim for " + Math.ceil(it.min / 14) + " or more)" },
+      { ok: found.length >= it.need, t: "Linking words: " + found.length + " of " + it.need + (found.length ? " (" + found.join(", ") + ")" : "") + ". Try: " + it.links.join(", ") },
+      { ok: caps && wc > 0, t: "Each sentence starts with a capital letter" },
+      { ok: ends && wc > 0, t: "Your writing ends with a full stop or other punctuation" }
+    ] };
+  }
+  function updateWrite() {
+    var ta = $("wr"); if (!ta) return;
+    var it = DATA.writing[S.grade][S.act], n = words(ta.value).length;
+    $("wc").textContent = n + (n === 1 ? " word" : " words");
+    lsSet("wordwise.draft." + S.grade + "." + S.act, ta.value);
+  }
+  function writeCheck() {
+    var it = DATA.writing[S.grade][S.act], ta = $("wr"), r = analyse(it, ta.value), ok = r.list.filter(function (x) { return x.ok; }).length, pct = Math.round(ok / r.list.length * 100);
+    var passed = r.list[0].ok && pct >= 60, hasNext = S.act + 1 < DATA.writing[S.grade].length;
+    if (r.wc > 0) record("writing", S.act, pct, passed);
+    $("wfb").innerHTML = '<div class="result' + (passed ? " good" : "") + '" role="status"><strong>' + ok + " of " + r.list.length + ' goals met. <span class="star">' + starText(starsFor(pct)) + '</span></strong><ul class="checks">' + r.list.map(function (x) { return '<li class="' + (x.ok ? "pass" : "fail") + '"><span class="dot" aria-hidden="true">' + (x.ok ? "✓" : "!") + "</span><span>" + esc(x.t) + "</span></li>"; }).join("") + '</ul><div class="note">Before you finish, read your writing aloud once and check your spelling.</div>' + nav(hasNext) + "</div>";
+  }
+
+  /* progress */
+  function progressHTML() {
+    var rows = [6, 7, 8, 9].map(function (g) {
+      return "<tr><th scope=\"row\">Grade " + g + "</th>" + ORDER.map(function (s) { var n = DATA[s][g].length, d = doneCount(s, g); return "<td>" + d + " / " + n + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    var g = S.grade;
+    var bars = ORDER.map(function (s) { var n = DATA[s][g].length, d = doneCount(s, g); return '<div data-skill="' + s + '" style="display:flex;flex-direction:column;gap:6px"><div class="row" style="justify-content:space-between"><strong>' + SK[s].name + '</strong><span class="note">' + d + " of " + n + '</span></div><div class="bar"><i style="width:' + (d / n * 100) + '%"></i></div></div>'; }).join("");
+    return '<div class="wrap" style="gap:16px"><h2>My progress</h2>' + statsHTML() + '<section class="card"><h3>Grade ' + g + '</h3><div style="display:flex;flex-direction:column;gap:14px">' + bars + '</div></section><section class="card"><h3>All grades</h3><div class="scroll-x"><table class="ptable"><thead><tr><th></th>' + ORDER.map(function (s) { return "<th>" + SK[s].name + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + '</tbody></table></div></section><section class="card"><h3>Start again</h3><p class="note">This removes all saved progress and drafts from this browser.</p>' + (S.confirmReset ? '<div class="row"><button type="button" class="btn" style="--accent:var(--bad)" data-act="reset-yes">Yes, delete my progress</button><button type="button" class="btn ghost" data-act="reset-no">Keep it</button></div>' : '<div><button type="button" class="btn ghost" data-act="reset">Reset my progress</button></div>') + "</section></div>";
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-act]"); if (!t) return;
+    var a = t.getAttribute("data-act");
+    if (a === "grade") { S.grade = +t.dataset.g; lsSet("wordwise.grade", String(S.grade)); S.act = null; render(); }
+    else if (a === "open") { var sk = t.dataset.skill; S.view = sk; S.act = +t.dataset.i; if (location.hash !== "#" + sk) location.hash = sk; render(); window.scrollTo(0, 0); }
+    else if (a === "back") { S.act = null; render(); window.scrollTo(0, 0); }
+    else if (a === "next") { S.act = S.act + 1; render(); window.scrollTo(0, 0); }
+    else if (a === "retry") { var i = S.act; render(); }
+    else if (a === "pick") { if (!A.checked) { A.sel[+t.dataset.q] = +t.dataset.o; paintQuiz(); var m = $("qmsg"); if (m) m.textContent = ""; } }
+    else if (a === "check") checkQuiz();
+    else if (a === "play") {
+      if (A.playing) { stopTTS(); A.playing = false; t.textContent = "Play audio"; return; }
+      var it = DATA.listening[S.grade][S.act]; A.playing = true; A.plays++; t.textContent = "Stop";
+      $("plays").textContent = "Played " + A.plays + (A.plays === 1 ? " time" : " times");
+      speak(it.script, A.slow, function () { A.playing = false; var b = $("play"); if (b) b.textContent = "Play audio"; });
+    }
+    else if (a === "gloss") { var gl = $("gloss"); gl.hidden = false; gl.innerHTML = "<strong>" + esc(t.dataset.w) + "</strong>: " + esc(t.dataset.m); }
+    else if (a === "model") { var itm = DATA.speaking[S.grade][S.act]; speak(itm.text, t.dataset.slow === "1"); }
+    else if (a === "mic") micToggle();
+    else if (a === "self") selfRate(t.dataset.v === "1");
+    else if (a === "wcheck") writeCheck();
+    else if (a === "wmodel") { var im = DATA.writing[S.grade][S.act]; var box = $("wmodel"); A.wr.model = !A.wr.model; box.innerHTML = A.wr.model ? '<div class="eyebrow" style="margin:8px 0 6px">Model answer (' + words(im.model).length + ' words)</div><div class="model">' + esc(im.model) + "</div>" : ""; t.textContent = A.wr.model ? "Hide the model answer" : "Show a model answer"; }
+    else if (a === "reset") { S.confirmReset = true; render(); }
+    else if (a === "reset-no") { S.confirmReset = false; render(); }
+    else if (a === "reset-yes") { prog = { items: {}, days: {} }; saveProg(); [6, 7, 8, 9].forEach(function (g) { for (var i = 0; i < 3; i++) lsSet("wordwise.draft." + g + "." + i, ""); }); S.confirmReset = false; render(); }
+  });
+  document.addEventListener("change", function (e) { if (e.target && e.target.id === "slow") A.slow = e.target.checked; });
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "wr") updateWrite(); });
+
+  function routeFromHash() {
+    var v = (location.hash || "").replace("#", ""), ok = ["home", "listening", "speaking", "reading", "writing", "progress"];
+    if (ok.indexOf(v) < 0) v = "home";
+    if (v !== S.view || S.act != null && false) { S.view = v; S.act = null; S.confirmReset = false; render(); window.scrollTo(0, 0); }
+  }
+  window.addEventListener("hashchange", routeFromHash);
+  S.view = (function () { var v = (location.hash || "").replace("#", ""); return ["listening", "speaking", "reading", "writing", "progress"].indexOf(v) >= 0 ? v : "home"; })();
+  render();
+  initDictation();
+})();
+</script>
+
+</body></html>
